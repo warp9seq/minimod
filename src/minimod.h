@@ -60,6 +60,7 @@ SOFTWARE.
 typedef struct {
     int index;
     char * context; //context string
+    int context_len; //length of context string
     double thresh; //threshold value (0-255)
 } modcodem_t;
 

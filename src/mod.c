@@ -95,7 +95,6 @@ KSORT_INIT(view, view_kv_t, view_kv_lt)
 static const int valid_bases[256] = { ['A'] = 1, ['C'] = 1, ['G'] = 1, ['T'] = 1, ['U'] = 1, ['N'] = 1, ['a'] = 1, ['c'] = 1, ['g'] = 1, ['t'] = 1, ['u'] = 1, ['n'] = 1 };
 static const int valid_strands[256] = { ['+'] = 1, ['-'] = 1 };
 static const int base_idx_lookup[256] = { ['A'] = 0, ['C'] = 1, ['G'] = 2, ['T'] = 3, ['U'] = 3, ['N'] = 4, ['a'] = 0, ['c'] = 1, ['g'] = 2, ['t'] = 3, ['u'] = 3, ['n'] = 4 };
-static const char base_complement_lookup[256] = { ['A'] = 'T', ['C'] = 'G', ['G'] = 'C', ['T'] = 'A', ['U'] = 'A', ['N'] = 'N', ['a'] = 't', ['c'] = 'g', ['g'] = 'c', ['t'] = 'a', ['u'] = 'a', ['n'] = 'n' };
 static const char* default_context[256] = { ['*'] = "*", ['m'] = "CG", ['h'] = "CG", ['f'] = "C", ['c'] = "C", ['C'] = "C", ['g'] = "T", ['e'] = "T", ['b'] = "T", ['T'] = "T", ['U'] = "T", ['a'] = "A", ['A'] = "A", ['o'] = "G", ['G'] = "G", ['n'] = "N", ['N'] = "N" };
 
 static const char* tested_cases[] = {"m[CG]", "h[CG]", "m[C]", "h[C]", "m[*]", "h[*]", "*[*]", "21839[C]", "a[A]", "a[*]", "19229[G]", "19229[*]", "69426[A]", "17596[A]", "19228[C]", "19227[T]", "17802[T]", "17802[*]", "e[T]", "b[T]", "m[CT]"}; 
@@ -278,6 +277,10 @@ void parse_mod_codes(opt_t *opt) {
                 exit(EXIT_FAILURE);
             }
             context[j] = '\0';
+            if(j == 0){
+                ERROR("Empty context for modification code %s in -c argument", mod_code);
+                exit(EXIT_FAILURE);
+            }
             if(is_star && j > 1){
                 ERROR("Invalid context for modification code %s. * should be the only character within [ and ] in -c argument", mod_code);
                 exit(EXIT_FAILURE);
@@ -305,6 +308,7 @@ void parse_mod_codes(opt_t *opt) {
         modcodem_t * map_entry = (modcodem_t *)malloc(sizeof(modcodem_t));
         MALLOC_CHK(map_entry);
         map_entry->context = context;
+        map_entry->context_len = strlen(context);
         map_entry->index = n_codes;
 
         int ret;
@@ -1160,7 +1164,7 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
                 modcodem_t *req_mod = kh_value(core->opt.modcodes_map, mk);
 
                 int req_all_contexts = strcmp(req_mod->context, WILDCARD_STR) == 0;
-                int is_in_context = (rev && ref->is_context_rev[req_mod->index][ref_pos]) || (!rev && ref->is_context[req_mod->index][ref_pos]);
+                int is_in_context = req_all_contexts || ref_in_context(ref, ref_pos, req_mod->context, req_mod->context_len, rev);
                 int matches_reference = req_all_contexts || mb == 'N' || ref->forward[ref_pos] == read_base;
 
 
@@ -1263,7 +1267,7 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
                         modcodem_t *req_mod = kh_value(core->opt.modcodes_map, mk);
 
                         int req_all_contexts = strcmp(req_mod->context, WILDCARD_STR) == 0;
-                        int skip_is_in_context = (rev && ref->is_context_rev[req_mod->index][skip_ref_pos]) || (!rev && ref->is_context[req_mod->index][skip_ref_pos]);
+                        int skip_is_in_context = req_all_contexts || ref_in_context(ref, skip_ref_pos, req_mod->context, req_mod->context_len, rev);
                         int skip_matches_reference = req_all_contexts || mb == 'N' || ref->forward[skip_ref_pos] == skip_read_base;
 
                         if(core->opt.insertions) { // no need to check context for insertions
@@ -1343,7 +1347,7 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
                     modcodem_t *req_mod = kh_value(core->opt.modcodes_map, mk);
 
                     int req_all_contexts = strcmp(req_mod->context, WILDCARD_STR) == 0;
-                    int skip_is_in_context = (rev && ref->is_context_rev[req_mod->index][skip_ref_pos]) || (!rev && ref->is_context[req_mod->index][skip_ref_pos]);
+                    int skip_is_in_context = req_all_contexts || ref_in_context(ref, skip_ref_pos, req_mod->context, req_mod->context_len, rev);
                     int skip_matches_reference = req_all_contexts || mb == 'N' || ref->forward[skip_ref_pos] == skip_read_base;
 
                     if(core->opt.insertions) { // no need to check context for insertions
