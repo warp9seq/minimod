@@ -1149,10 +1149,11 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
 
                 mk = kh_get(modcodesm, core->opt.modcodes_map, WILDCARD_STR); // check for wildcard first
                 char * mod_code = NULL;
+                char single_mod_code[2] = {mod_codes[m], '\0'}; // one code from a multi-code group, e.g. C+hm
                 if (has_nums) { // chebi id
                     mod_code = mod_codes;
                 } else { // not chebi id, need to check for each mod code
-                    mod_code = &(mod_codes[m]);
+                    mod_code = single_mod_code;
                 }
                 if (mk != kh_end(core->opt.modcodes_map)) { // wildcard present, all mod codes are required
                     // do nothing, just proceed
@@ -1250,10 +1251,11 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
 
                         mk = kh_get(modcodesm, core->opt.modcodes_map, WILDCARD_STR); // check for wildcard first
                         char * mod_code = NULL;
+                        char single_mod_code[2] = {mod_codes[m], '\0'}; // one code from a multi-code group, e.g. C+hm
                         if (has_nums) { // chebi id
                             mod_code = mod_codes;
                         } else { // not chebi id, need to check for each mod code
-                            mod_code = &(mod_codes[m]);
+                            mod_code = single_mod_code;
                         }
                         if (mk != kh_end(core->opt.modcodes_map)) { // wildcard present, all mod codes are required
                             // do nothing, just proceed
@@ -1330,10 +1332,11 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
 
                     mk = kh_get(modcodesm, core->opt.modcodes_map, WILDCARD_STR); // check for wildcard first
                     char * mod_code = NULL;
+                    char single_mod_code[2] = {mod_codes[m], '\0'}; // one code from a multi-code group, e.g. C+hm
                     if (has_nums) { // chebi id
                         mod_code = mod_codes;
                     } else { // not chebi id, need to check for each mod code
-                        mod_code = &(mod_codes[m]);
+                        mod_code = single_mod_code;
                     }
                     if (mk != kh_end(core->opt.modcodes_map)) { // wildcard present, all mod codes are required
                         // do nothing, just proceed

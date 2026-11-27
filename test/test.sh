@@ -438,6 +438,24 @@ test/compare_view_mktsv_mmtsv.sh -y test/expected/dna_5mCG_5hmCG_mm_chr22.mk.ext
 [ "$(wc -l < test/tmp/dna_5mCG_5hmCG_mm_chr22_view_compare/large_prob_diff.tsv)" -gt 1 ] && die "${testname} Records with large prob diff between minimod view and modkit extract full"
 echo -e "${GREEN}${testname} passed!${NC}\n"
 
+testname="view m[CG],h[CG] combined MM group (C+hm) matches separate groups (C+h;C+m)"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod view -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv || die "${testname} Running the tool failed"
+ex  ./minimod view -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_combined_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv || die "${testname} Running the tool failed"
+sort test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv.sorted
+sort test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv.sorted
+diff -q test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv.sorted test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv.sorted || die "${testname} diff failed"
+echo -e "${GREEN}${testname} passed!${NC}\n"
+
+testname="freq m[CG],h[CG] combined MM group (C+hm) matches separate groups (C+h;C+m)"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod freq -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv || die "${testname} Running the tool failed"
+ex  ./minimod freq -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_combined_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv || die "${testname} Running the tool failed"
+sort test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv.sorted
+sort test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv.sorted
+diff -q test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv.sorted test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv.sorted || die "${testname} diff failed"
+echo -e "${GREEN}${testname} passed!${NC}\n"
+
 testname="view m[*] dna_5mCG_5hmCG_mm_chr22.bam"
 echo -e "${BLUE}${testname}${NC}"
 ex  ./minimod view --skip-supplementary -c m[*] test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_chr22.mm.view.m.all.tsv || die "${testname} Running the tool failed"
