@@ -138,7 +138,7 @@ typedef struct {
     int ** aln; // aln[rec_i][read_pos] = ref_pos
     int ** ins; // ins[rec_i][read_pos] = ins_pos
     int ** ins_offset; // ins_offset[rec_i][read_pos] = ins_offset
-    int *** bases_pos; // bases_pos[rec_i][base_i] = read_pos
+    int ** bases_pos; // read positions grouped by base (A, C, G, T, N), in the same block as aln and skip_counts
     int ** skip_counts; // skip_counts[rec_i][read_pos] = skip_count
     char ** mod_codes; // mod_codes[rec_i][mod_i] = mod_code
     uint8_t * mod_codes_cap; // mod_codes_cap[rec_i] = mod_codes_cap

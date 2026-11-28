@@ -970,14 +970,23 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
     // get the aligned positions and insertions
     get_aln(core, db, hdr, record, bam_i);
     
-    // 5 int arrays to keep base pos of A, C, G, T, N bases.
+    // read positions of A, C, G, T, N bases, grouped by base in one array.
     // A: 0, C: 1, G: 2, T: 3, U:4, N: 5
-    // so that, nth base of A is at base_pos[0][n] and so on.
-    int **bases_pos = db->bases_pos[bam_i];
+    // so that, nth base of A is at bases_pos[0][n] and so on.
+    int *bases_pos[N_BASES];
     int bases_pos_lens[N_BASES] = {0};
     memset(db->mod_codes[bam_i], 0, core->opt.n_mods);
 
     int i;
+    for(i=0;i<seq_len;i++){ // count each base
+        int base_char = seq_nt16_str[bam_seqi(seq, i)];
+        bases_pos_lens[base_idx_lookup[(int)base_char]]++;
+    }
+    bases_pos[0] = db->bases_pos[bam_i];
+    for(int b=1;b<N_BASES;b++){
+        bases_pos[b] = bases_pos[b-1] + bases_pos_lens[b-1];
+    }
+    memset(bases_pos_lens, 0, sizeof(bases_pos_lens));
     for(i=0;i<seq_len;i++){
         int base_char = seq_nt16_str[bam_seqi(seq, i)];
         int idx = base_idx_lookup[(int)base_char];
@@ -1441,14 +1450,23 @@ void summary_single(core_t * core, db_t *db, int32_t bam_i) {
     // char strand = rev ? '-' : '+';
     const char *mm_string = db->mm[bam_i];
     
-    // 5 int arrays to keep base pos of A, C, G, T, N bases.
+    // read positions of A, C, G, T, N bases, grouped by base in one array.
     // A: 0, C: 1, G: 2, T: 3, U:4, N: 5
-    // so that, nth base of A is at base_pos[0][n] and so on.
-    int **bases_pos = db->bases_pos[bam_i];
+    // so that, nth base of A is at bases_pos[0][n] and so on.
+    int *bases_pos[N_BASES];
     int bases_pos_lens[N_BASES] = {0};
     memset(db->mod_codes[bam_i], 0, MOD_CODE_LEN);
 
     int i;
+    for(i=0;i<seq_len;i++){ // count each base
+        int base_char = seq_nt16_str[bam_seqi(seq, i)];
+        bases_pos_lens[base_idx_lookup[(int)base_char]]++;
+    }
+    bases_pos[0] = db->bases_pos[bam_i];
+    for(int b=1;b<N_BASES;b++){
+        bases_pos[b] = bases_pos[b-1] + bases_pos_lens[b-1];
+    }
+    memset(bases_pos_lens, 0, sizeof(bases_pos_lens));
     for(i=0;i<seq_len;i++){
         int base_char = seq_nt16_str[bam_seqi(seq, i)];
         int idx = base_idx_lookup[(int)base_char];
