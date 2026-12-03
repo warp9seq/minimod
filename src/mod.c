@@ -623,10 +623,6 @@ void print_view_output(core_t* core, db_t* db) {
     if (sorted_arr) {
         free(sorted_arr);
     }
-
-    if(out_fp != stdout){
-        fclose(out_fp);
-    }
 }
 
 void print_freq_header(core_t * core) {
@@ -1408,10 +1404,6 @@ void print_summary_output(core_t* core, db_t* db) {
         }
 
         fprintf(core->opt.output_fp, "\n");
-    }
-
-    if(core->opt.output_fp != stdout){
-        fclose(core->opt.output_fp);
     }
 }
 

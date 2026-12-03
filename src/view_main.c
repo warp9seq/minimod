@@ -452,7 +452,10 @@ int view_main(int argc, char* argv[]) {
 
 #endif
 
-
+    // output_db prints once per batch, so the output file is closed here, after the last batch
+    if(opt.output_fp != stdout){
+        fclose(opt.output_fp);
+    }
 
     destroy_ref();
 
