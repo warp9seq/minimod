@@ -35,15 +35,28 @@ SOFTWARE.
 typedef struct {
     int32_t ref_seq_length;
     char * forward;
-    uint8_t ** is_context;
-    uint8_t ** is_context_rev;
 } ref_t;
+
+static const char base_complement_lookup[256] = { ['A'] = 'T', ['C'] = 'G', ['G'] = 'C', ['T'] = 'A', ['U'] = 'A', ['N'] = 'N', ['a'] = 't', ['c'] = 'g', ['g'] = 'c', ['t'] = 'a', ['u'] = 'a', ['n'] = 'n' };
+
+static inline int ref_in_context(const ref_t * ref, int32_t pos, const char * ctx, int m, int rev) {
+    int32_t s = pos - m + 1;
+    if (s < 0) s = 0;
+    int32_t e = ref->ref_seq_length - m;
+    if (e > pos) e = pos;
+    for (; s <= e; s++) {
+        int k = 0;
+        if (rev) while (k < m && ref->forward[s + k] == base_complement_lookup[(unsigned char)ctx[m - 1 - k]]) k++;
+        else     while (k < m && ref->forward[s + k] == ctx[k]) k++;
+        if (k == m) return 1;
+    }
+    return 0;
+}
 
 void load_ref(const char * genome);
 int has_chr(const char * chr);
-void destroy_ref(int n_mod_codes);
+void destroy_ref(void);
 ref_t * get_ref(const char * chr);
-void load_ref_contexts(int n_mod_codes, char ** mod_contexts);
 void destroy_ref_forward();
 
 #endif
