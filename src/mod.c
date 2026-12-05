@@ -1382,7 +1382,7 @@ void freq_view_single(core_t * core, db_t *db, int32_t bam_i) {
 }
 
 void print_summary_header(core_t* core) {
-    fprintf(core->opt.output_fp, "read_id\t modifications\n");
+    fprintf(core->opt.output_fp, "read_id\tmodifications\n");
 }
 
 void print_summary_output(core_t* core, db_t* db) {
