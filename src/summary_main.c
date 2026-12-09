@@ -409,6 +409,11 @@ int summary_main(int argc, char* argv[]) {
 
 #endif
 
+    // output_db prints once per batch, so the output file is closed here, after the last batch
+    if(opt.output_fp != stdout){
+        fclose(opt.output_fp);
+    }
+
     fprintf(stderr, "[%s] total entries: %ld", __func__,(long)core->total_reads);
     fprintf(stderr,"\n[%s] total bytes: %.1f M",__func__,core->total_bytes/(float)(1000*1000));
     fprintf(stderr,"\n[%s] total skipped entries: %ld",__func__,(long)(core->total_reads-core->processed_reads));

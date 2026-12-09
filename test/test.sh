@@ -217,6 +217,27 @@ ex  ./minimod freq test/tmp/genome_chr22.fa test/data/example-ont.bam -o test/tm
 sort -k1,1 -k2,2n -k4,4 test/tmp/test14.tsv > test/tmp/test14.tsv.sorted
 diff -q test/tmp/test5.exp.tsv.sorted test/tmp/test14.tsv.sorted || die "${testname} diff failed"
 
+testname="Test 14a: view ont with -o flag and multiple batches"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod view -K 10 test/tmp/genome_chr22.fa test/data/example-ont.bam -o test/tmp/test14a.tsv 2> test/tmp/test14a.log || die "${testname} Running the tool failed"
+[ "$(grep -c 'Entries .* loaded' test/tmp/test14a.log)" -gt 1 ] || die "${testname} expected more than one batch"
+ex  ./minimod view -K 10 test/tmp/genome_chr22.fa test/data/example-ont.bam > test/tmp/test14a.stdout.tsv 2> /dev/null || die "${testname} Running the tool failed"
+diff -q test/tmp/test14a.stdout.tsv test/tmp/test14a.tsv || die "${testname} -o output differs from stdout output"
+
+testname="Test 14b: freq ont with -o flag and multiple batches"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod freq -K 10 test/tmp/genome_chr22.fa test/data/example-ont.bam -o test/tmp/test14b.tsv 2> test/tmp/test14b.log || die "${testname} Running the tool failed"
+[ "$(grep -c 'Entries .* loaded' test/tmp/test14b.log)" -gt 1 ] || die "${testname} expected more than one batch"
+ex  ./minimod freq -K 10 test/tmp/genome_chr22.fa test/data/example-ont.bam > test/tmp/test14b.stdout.tsv 2> /dev/null || die "${testname} Running the tool failed"
+diff -q test/tmp/test14b.stdout.tsv test/tmp/test14b.tsv || die "${testname} -o output differs from stdout output"
+
+testname="Test 14c: summary dRNA with -o flag and multiple batches"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod summary -K 10 test/data/dRNA.bam -o test/tmp/test14c.tsv 2> test/tmp/test14c.log || die "${testname} Running the tool failed"
+[ "$(grep -c 'Entries .* loaded' test/tmp/test14c.log)" -gt 1 ] || die "${testname} expected more than one batch"
+ex  ./minimod summary -K 10 test/data/dRNA.bam > test/tmp/test14c.stdout.tsv 2> /dev/null || die "${testname} Running the tool failed"
+diff -q test/tmp/test14c.stdout.tsv test/tmp/test14c.tsv || die "${testname} -o output differs from stdout output"
+
 testname="Test 15: view ont with mod codes e and b"
 echo -e "${BLUE}${testname}${NC}"
 ex  ./minimod view -c e,b test/tmp/genome_chr1.fa test/data/eb.bam > test/tmp/test15.tsv || die "${testname} Running the tool failed"
@@ -436,6 +457,24 @@ test/compare_view_mktsv_mmtsv.sh -y test/expected/dna_5mCG_5hmCG_mm_chr22.mk.ext
 [ "$(wc -l < test/tmp/dna_5mCG_5hmCG_mm_chr22_view_compare/missing_in_file1.tsv)" -gt 1 ] && die "${testname} minimod view missing records compared to modkit extract full"
 [ "$(wc -l < test/tmp/dna_5mCG_5hmCG_mm_chr22_view_compare/missing_in_file2.tsv)" -gt 1 ] && die "${testname} modkit extract full missing records compared to minimod view"
 [ "$(wc -l < test/tmp/dna_5mCG_5hmCG_mm_chr22_view_compare/large_prob_diff.tsv)" -gt 1 ] && die "${testname} Records with large prob diff between minimod view and modkit extract full"
+echo -e "${GREEN}${testname} passed!${NC}\n"
+
+testname="view m[CG],h[CG] combined MM group (C+hm) matches separate groups (C+h;C+m)"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod view -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv || die "${testname} Running the tool failed"
+ex  ./minimod view -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_combined_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv || die "${testname} Running the tool failed"
+sort test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv.sorted
+sort test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv.sorted
+diff -q test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.view.tsv.sorted test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.view.tsv.sorted || die "${testname} diff failed"
+echo -e "${GREEN}${testname} passed!${NC}\n"
+
+testname="freq m[CG],h[CG] combined MM group (C+hm) matches separate groups (C+h;C+m)"
+echo -e "${BLUE}${testname}${NC}"
+ex  ./minimod freq -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv || die "${testname} Running the tool failed"
+ex  ./minimod freq -c "m[CG],h[CG]" test/tmp/genome_chr22.fa test/data/dna_5mCG_5hmCG_mm_combined_chr22.bam > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv || die "${testname} Running the tool failed"
+sort test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv > test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv.sorted
+sort test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv > test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv.sorted
+diff -q test/tmp/dna_5mCG_5hmCG_mm_separate_chr22.freq.tsv.sorted test/tmp/dna_5mCG_5hmCG_mm_combined_chr22.freq.tsv.sorted || die "${testname} diff failed"
 echo -e "${GREEN}${testname} passed!${NC}\n"
 
 testname="view m[*] dna_5mCG_5hmCG_mm_chr22.bam"
