@@ -190,7 +190,7 @@ db_t* init_db(core_t* core) {
         MALLOC_CHK(db->ins_offset);
     }
     
-    db->bases_pos = (int***)(malloc(sizeof(int**) * db->cap_bam_recs));
+    db->bases_pos = (int**)(malloc(sizeof(int*) * db->cap_bam_recs));
     MALLOC_CHK(db->bases_pos);
     db->skip_counts = (int**)(malloc(sizeof(int*) * db->cap_bam_recs));
     MALLOC_CHK(db->skip_counts);
@@ -215,9 +215,6 @@ db_t* init_db(core_t* core) {
     for (i = 0; i < db->cap_bam_recs; ++i) {
         db->bam_recs[i] = bam_init1();
         NULL_CHK(db->bam_recs[i]);
-
-        db->bases_pos[i] = (int**)malloc(sizeof(int*)*N_BASES);
-        MALLOC_CHK(db->bases_pos[i]);
 
         db->mod_codes[i] = (char*)malloc(sizeof(char)*(MOD_CODE_LEN));
         MALLOC_CHK(db->mod_codes[i]);
@@ -289,8 +286,11 @@ ret_status_t load_db(core_t* core, db_t* db) {
         //     continue;
         // }
 
-        db->aln[i] = (int*)malloc(sizeof(int)*rec->core.l_qseq);
+        // one block per read: aln, bases_pos and skip_counts, each l_qseq ints
+        db->aln[i] = (int*)malloc(sizeof(int)*rec->core.l_qseq*3);
         MALLOC_CHK(db->aln[i]);
+        db->bases_pos[i] = db->aln[i] + rec->core.l_qseq;
+        db->skip_counts[i] = db->aln[i] + 2*rec->core.l_qseq;
 
         if(core->opt.insertions) {
             db->ins[i] = (int*)malloc(sizeof(int)*rec->core.l_qseq);
@@ -299,14 +299,6 @@ ret_status_t load_db(core_t* core, db_t* db) {
             MALLOC_CHK(db->ins_offset[i]);
         }
         
-
-        for(int j=0;j<N_BASES;j++){
-            db->bases_pos[i][j] = (int*)malloc(sizeof(int)*rec->core.l_qseq);
-            MALLOC_CHK(db->bases_pos[i][j]);
-        }
-
-        db->skip_counts[i] = (int*)malloc(sizeof(int)*rec->core.l_qseq);
-        MALLOC_CHK(db->skip_counts[i]);
 
         db->mm[i] = mm;
         db->ml_lens[i] = ml_len;
@@ -398,14 +390,10 @@ void free_db_tmp(core_t* core, db_t* db) {
     int32_t i = 0;
     for (i = 0; i < db->n_bam_recs; i++) {        
         free(db->ml[i]);
-        free(db->aln[i]);
+        free(db->aln[i]); // also frees bases_pos and skip_counts (same block)
         if(core->opt.insertions) {
             free(db->ins[i]);
             free(db->ins_offset[i]);
-        }
-
-        for(int b=0;b<N_BASES;b++){
-            free(db->bases_pos[i][b]);
         }
 
         // destroy freq map except key
@@ -439,8 +427,6 @@ void free_db_tmp(core_t* core, db_t* db) {
             kh_destroy(summarym, db->summary_maps[i]);
         }
 
-        free(db->skip_counts[i]);
-
     }
 }
 
@@ -452,7 +438,6 @@ void free_db(core_t* core, db_t* db) {
     // free the rest of the records
     for (i = 0; i < db->cap_bam_recs; i++) {
         free(db->mod_codes[i]);
-        free(db->bases_pos[i]);
         bam_destroy1(db->bam_recs[i]);
     }
 

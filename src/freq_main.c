@@ -332,19 +332,6 @@ int freq_main(int argc, char* argv[]) {
     load_ref(opt.ref_file);
     fprintf(stderr, "[%s] Reference genome loaded in %.3f sec\n", __func__, realtime()-realtime1);
 
-    double realtime2 = realtime();
-    fprintf(stderr, "[%s] Loading contexts in reference\n", __func__);
-    
-    char** mod_contexts = (char**)malloc(opt.n_mods * sizeof(char*));
-    MALLOC_CHK(mod_contexts);
-    for (khint_t i = kh_begin(opt.modcodes_map); i < kh_end(opt.modcodes_map); ++i) {
-        if (!kh_exist(opt.modcodes_map, i)) continue;
-        modcodem_t *mod_code_map = kh_value(opt.modcodes_map, i);
-        mod_contexts[mod_code_map->index] = mod_code_map->context;
-    }
-    load_ref_contexts(opt.n_mods, mod_contexts);
-    free(mod_contexts);
-    fprintf(stderr, "[%s] Reference contexts loaded in %.3f sec\n", __func__, realtime()-realtime2);
 
     //initialise the core data structure
     core_t* core = init_core(opt, realtime0);
@@ -497,7 +484,7 @@ int freq_main(int argc, char* argv[]) {
 
     output_core(core);
 
-    destroy_ref(opt.n_mods);
+    destroy_ref();
 
     fprintf(stderr, "[%s] total entries: %ld", __func__,(long)core->total_reads);
     fprintf(stderr,"\n[%s] total bytes: %.1f M",__func__,core->total_bytes/(float)(1000*1000));
