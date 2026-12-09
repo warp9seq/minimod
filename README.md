@@ -42,6 +42,8 @@ Binaries should work on most Linux distributions as the only dependency is `zlib
 
 You can also use conda to install *minimod* as `conda install minimod -c bioconda -c conda-forge`.
 
+[minimod v0.6.0-beta](https://github.com/warp9seq/minimod/releases/tag/v0.6.0-beta) is now available for early testers who'd like to try the latest improvements. For production use, please continue with v0.5.0 until the stable v0.6.0 release.
+
 # Installation
 ## Pre-requisites
 ```bash
